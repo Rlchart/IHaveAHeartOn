@@ -1,0 +1,9 @@
+name: IHaveAHeartOn
+description: $description
+version: '${version}'
+
+main: me.rlchart.iHaveAHeartOn.IHaveAHeartOn
+api-version: '26.2'
+load: POSTWORLD
+
+authors: [ Tqpez ]
