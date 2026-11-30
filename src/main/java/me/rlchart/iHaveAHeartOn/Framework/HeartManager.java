@@ -27,5 +27,5 @@ public class HeartManager {
         return activeHearts.containsKey(player.getUniqueId());
     }
 
-    public static ItemStack GiveHeart()
+    //public static ItemStack GiveHeart()
 }
