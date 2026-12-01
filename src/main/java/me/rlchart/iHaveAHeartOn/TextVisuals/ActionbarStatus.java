@@ -25,7 +25,7 @@ public class ActionbarStatus extends BukkitRunnable {
 
             if (activeHeart == null) {
                 player.sendActionBar(Component.text("\uE000").shadowColor(ShadowColor.none()).font(new NamespacedKey("minecraft", "actionbar")));
-                return;
+                continue;
             }
 
             Component actionBar = Component.text("Ability 1 - " + activeHeart.getSymbol() + " - Ability 2").shadowColor(ShadowColor.none()).font(new NamespacedKey("minecraft", "actionbar"));

@@ -33,7 +33,7 @@ public class HeartCommand implements CommandExecutor, TabCompleter {
     }
 
     private void handleGive(Player player, String[] args) {
-        //if (args.length <= 2) return;
+        if (args.length <= 1) return;
         HeartTypes heart = HeartTypes.fromString(args[1]);
 
         if (heart == null) {

@@ -27,6 +27,7 @@ public class AbilityCommand implements CommandExecutor, TabCompleter {
         HeartTypes heart = HeartManager.getHeart(player);
         if (heart == null) {
             sender.sendMessage(MessageProviders.ErrorMessage("Ability nicht verfügbar!"));
+            return true;
         }
 
         switch (heart.name()) {
