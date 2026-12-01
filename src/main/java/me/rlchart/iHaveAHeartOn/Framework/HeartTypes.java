@@ -4,6 +4,8 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.List;
+
 public enum HeartTypes {
 
     SHADOW_HEART(1, "\uE001", "Schaduwhart", 1, false, 60, 45, 0),
@@ -21,6 +23,8 @@ public enum HeartTypes {
     COMBAT_HEART(13, "\uE00D", "Strijdhart", 1, false, 45, 90, 0),
     ANOMALIE_HEART(14, "\uE00E", "Anomaliehart", 1, false, 60, 60, 0),
     GRAVITY_HEART(15, "\uE00F", "Zwaartekrachthart", 1, false, 45, 90, 0);
+
+    //times in seconds
 
     private final int id;
     private final String symbol;
@@ -100,5 +104,16 @@ public enum HeartTypes {
 
         Byte id = item.getItemMeta().getPersistentDataContainer().get(HEART_KEY, PersistentDataType.BYTE);
         return id != null ? fromId(id) : null;
+    }
+    public static HeartTypes fromString(String input) {
+        for (HeartTypes type : values()) {
+            if (type.name().equalsIgnoreCase(input)) {
+                return type;
+            }
+        }
+        return null;
+    }
+    public static List<HeartTypes> getAll() {
+        return List.of(values());
     }
 }

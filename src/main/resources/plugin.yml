@@ -7,3 +7,7 @@ api-version: '26.2'
 load: POSTWORLD
 
 authors: [ Tqpez ]
+
+commands:
+  heart:
+    usage: saas
