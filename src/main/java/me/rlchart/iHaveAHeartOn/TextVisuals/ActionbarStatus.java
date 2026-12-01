@@ -4,7 +4,10 @@ import me.rlchart.iHaveAHeartOn.Framework.HeartManager;
 import me.rlchart.iHaveAHeartOn.Framework.HeartTypes;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.ShadowColor;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -20,10 +23,12 @@ public class ActionbarStatus extends BukkitRunnable {
         for (Player player : Bukkit.getOnlinePlayers()) {
             HeartTypes activeHeart = HeartManager.getHeart(player);
 
-            if (activeHeart == null) continue;
+            if (activeHeart == null) {
+                player.sendActionBar(Component.text("\uE000").shadowColor(ShadowColor.none()).font(new NamespacedKey("minecraft", "actionbar")));
+                return;
+            }
 
-            Component actionBar = Component.text(activeHeart.getSymbol() + " ")
-                    .append(Component.text(activeHeart.getDisplayName(), NamedTextColor.RED));
+            Component actionBar = Component.text("Ability 1 - " + activeHeart.getSymbol() + " - Ability 2").shadowColor(ShadowColor.none()).font(new NamespacedKey("minecraft", "actionbar"));
 
             player.sendActionBar(actionBar);
         }

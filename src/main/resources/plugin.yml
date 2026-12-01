@@ -3,7 +3,7 @@ description: $description
 version: '${version}'
 
 main: me.rlchart.iHaveAHeartOn.IHaveAHeartOn
-api-version: '26.2'
+api-version: '26.3'
 load: POSTWORLD
 
 authors: [ Tqpez ]
@@ -11,3 +11,5 @@ authors: [ Tqpez ]
 commands:
   heart:
     usage: saas
+  ability:
+    usage: soos

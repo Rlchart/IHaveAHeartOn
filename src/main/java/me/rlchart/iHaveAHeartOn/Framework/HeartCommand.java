@@ -1,9 +1,12 @@
 package me.rlchart.iHaveAHeartOn.Framework;
 
+import me.rlchart.iHaveAHeartOn.TextVisuals.MessageProviders;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Color;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -24,25 +27,26 @@ public class HeartCommand implements CommandExecutor, TabCompleter {
             case "give" -> handleGive(player, args);
             case "withdraw" -> handleWithdraw(player);
             case "info" -> handleInfo(player);
-            default -> sender.sendMessage(Component.text("Unbekannter Subcommand").color(TextColor.color(255, 11, 58)));
+            default -> sender.sendMessage(MessageProviders.ErrorMessage("Unbekannter Subcommand"));
         }
         return true;
     }
 
     private void handleGive(Player player, String[] args) {
+        //if (args.length <= 2) return;
         HeartTypes heart = HeartTypes.fromString(args[1]);
 
         if (heart == null) {
-            player.sendMessage("Unbekanter Wert");
+            player.sendMessage(MessageProviders.ErrorMessage("Wert nicht gefunden!"));
             String available = HeartTypes.getAll().stream()
                     .map(type -> type.name().toLowerCase())
                     .collect(Collectors.joining(", "));
 
-            player.sendMessage("Mögliche Werte: " + available);
+            player.sendMessage(MessageProviders.ErrorMessage("Mögliche Werte: " + available));
             return;
         }
 
-        HeartManager.giveHeart(heart);
+        HeartManager.giveItem(player, HeartManager.giveHeart(heart));
         player.sendMessage(heart.getDisplayName() + " erhalten");
     }
 
@@ -50,18 +54,19 @@ public class HeartCommand implements CommandExecutor, TabCompleter {
         HeartTypes heart = HeartManager.getHeart(player);
 
         if (heart == null) {
-            player.sendMessage("Du hast kein aktives Herz.");
+            player.sendMessage(MessageProviders.ErrorMessage("Du hast kein aktives Herz."));
             return;
         }
 
+        player.playSound(player, Sound.BLOCK_BEACON_DEACTIVATE, SoundCategory.MASTER, 1, 2);
+        //player.playSound(player, Sound.BLOCK_BEACON_DEACTIVATE, SoundCategory.MASTER, 1, 0);
         HeartManager.removeHeart(player);
 
-        HeartManager.giveHeart(heart);
-
+        HeartManager.giveItem(player, HeartManager.giveHeart(heart));
     }
 
     private void handleInfo(Player player) {
-        player.sendMessage("gibts noch nisch");
+        player.sendMessage(MessageProviders.ErrorMessage("gibts noch nisch"));
     }
 
     @Override
