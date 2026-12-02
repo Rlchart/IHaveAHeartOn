@@ -27,7 +27,7 @@ public class ActionbarStatus extends BukkitRunnable {
 
             if (activeHeart == null) {
                 player.sendActionBar(Component.text("\uE000").shadowColor(ShadowColor.none()).font(ACTIONBAR_FONT));
-                continue; // Wichtig: continue statt return!
+                continue;
             }
 
             String a1 = formatState(abilityHandler.getState(player.getUniqueId(), AbilitySlot.ACTIVE_1));

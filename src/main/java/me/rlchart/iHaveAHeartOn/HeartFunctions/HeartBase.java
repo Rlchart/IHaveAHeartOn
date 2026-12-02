@@ -25,15 +25,12 @@ public abstract class HeartBase implements Listener {
         return type;
     }
 
-    // Pflicht/Optional für jedes Herz
     public void onActive1(Player player, AbilityState state) {}
     public void onActive2(Player player, AbilityState state) {}
 
-    // Für Passives (z. B. Life Herz 12 Herzen, Blood Herz Strength I)
     public void onEquip(Player player) {}
     public void onUnequip(Player player) {}
 
-    // Aufräumen bei Quit, Withdraw oder Tod (z. B. Miniature, Ghost Mode, Soul Extraction)
     public void onCleanup(Player player, AbilitySlot slot, AbilityState state) {}
 
     public void onCooldownBlocked(Player player, AbilitySlot slot, AbilityState state) {
@@ -42,12 +39,10 @@ public abstract class HeartBase implements Listener {
         ));
     }
 
-    // Einzeiler für @EventHandler in den einzelnen Herzen
     protected boolean hasThisHeart(Player player) {
         return HeartManager.getHeart(player) == this.type;
     }
 
-    // Raycast auf anvisierten Gegner
     protected Player getTargetPlayer(Player caster, double maxDistance) {
         RayTraceResult result = caster.getWorld().rayTraceEntities(
                 caster.getEyeLocation(),
@@ -61,7 +56,6 @@ public abstract class HeartBase implements Listener {
         return (result != null && result.getHitEntity() instanceof Player target) ? target : null;
     }
 
-    // Alle Gegner im Radius
     protected List<Player> getNearbyEnemies(Player caster, double radius) {
         return caster.getLocation().getNearbyPlayers(radius).stream()
                 .filter(p -> !p.getUniqueId().equals(caster.getUniqueId()))
@@ -70,6 +64,6 @@ public abstract class HeartBase implements Listener {
     }
 
     protected boolean isTeammate(Player a, Player b) {
-        return false; // später ans Team-System anbinden
+        return false; // connect to team system later if wanted
     }
 }

@@ -14,9 +14,9 @@ public class AbilityState {
         return System.currentTimeMillis() < cooldownEndMs;
     }
 
-    public double getRemainingCooldownSeconds() {
+    public int getRemainingCooldownSeconds() {
         long diff = cooldownEndMs - System.currentTimeMillis();
-        return diff > 0 ? diff / 1000.0 : 0.0;
+        return (int) Math.round(diff > 0 ? diff / 1000.0 : 0.0);
     }
 
     public void setCooldownSeconds(double seconds) {

@@ -26,7 +26,6 @@ public class AbilityHandler implements Listener {
 
     public void register(HeartBase heart) {
         hearts.put(heart.getType(), heart);
-        // Registriert gleichzeitig alle @EventHandler in der jeweiligen Herz-Klasse
         plugin.getServer().getPluginManager().registerEvents(heart, plugin);
     }
 
@@ -45,7 +44,6 @@ public class AbilityHandler implements Listener {
 
         AbilityState state = getState(player.getUniqueId(), slot);
 
-        // Nur blockieren, wenn wirklich auf Cooldown (ACTIVE/CHARGING lässt Recast zu)
         if (state.getPhase() == AbilityPhase.COOLDOWN && state.isOnCooldown()) {
             heart.onCooldownBlocked(player, slot, state);
             return false;
@@ -108,7 +106,6 @@ public class AbilityHandler implements Listener {
         if (list != null) list.forEach(BukkitTask::cancel);
     }
 
-    // Bei Herz-Wechsel / Withdraw / Quit aufrufen
     public void cleanupPlayer(Player player) {
         UUID uuid = player.getUniqueId();
         HeartTypes type = HeartManager.getHeart(player);
