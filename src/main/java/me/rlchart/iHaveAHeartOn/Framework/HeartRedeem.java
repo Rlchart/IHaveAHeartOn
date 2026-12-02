@@ -1,5 +1,6 @@
 package me.rlchart.iHaveAHeartOn.Framework;
 
+import me.rlchart.iHaveAHeartOn.Ability.AbilityHandler;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
@@ -14,6 +15,12 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 public class HeartRedeem implements Listener {
+
+    private final AbilityHandler abilityHandler;
+
+    public HeartRedeem(AbilityHandler abilityHandler) {
+        this.abilityHandler = abilityHandler;
+    }
 
     @EventHandler
     public void UseHeart(PlayerInteractEvent event){

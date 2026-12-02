@@ -1,5 +1,6 @@
 package me.rlchart.iHaveAHeartOn.Framework;
 
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -8,21 +9,21 @@ import java.util.List;
 
 public enum HeartTypes {
 
-    SHADOW_HEART(1, "\uE001", "Schaduwhart", 1, false, 60, 45, 0),
-    LIFE_HEART(2, "\uE002", "Levenshart", 1, true, 90, 120, 0),
-    BLOOD_HEART(3, "\uE003", "Bloedhart", 1, true, 60, 45, 0),
-    LIGHT_HEART(4, "\uE004", "Lichthart", 1, true, 120, 90, 0),
-    FIRE_HEART(5, "\uE005", "Vuurhart", 1, true, 120, 60, 0),
-    SOUL_HEART(6, "\uE006", "Zielenhart", 1, false, 45, 90, 0),
-    GHOST_HEART(7, "\uE007", "Geesthart", 1, false, 120, 60, 0),
-    WIND_HEART(8, "\uE008", "Windhart", 1, true, 45, 0, 10),
-    IRON_HEART(9, "\uE009", "IJzerhart", 1, true, 90, 90, 0),
-    CHRONOS_HEART(10, "\uE00A", "Chronoshart", 1, false, 90, 120, 0),
-    RIFT_HEART(11, "\uE00B", "Breukhart", 1, false, 120, 60, 0),
-    CRYSTAL_HEART(12, "\uE00C", "Kristalhart", 1, false, 90, 60, 0),
-    COMBAT_HEART(13, "\uE00D", "Strijdhart", 1, false, 45, 90, 0),
-    ANOMALIE_HEART(14, "\uE00E", "Anomaliehart", 1, false, 60, 60, 0),
-    GRAVITY_HEART(15, "\uE00F", "Zwaartekrachthart", 1, false, 45, 90, 0);
+    SHADOW_HEART(1, "\uE001", "Schaduwhart", 1, false, 60, 45, 0, 0x6C3483, 0xBB8FCE),
+    LIFE_HEART(2, "\uE002", "Levenshart", 1, true, 90, 120, 0, 0x2ECC71, 0xA9DFBF),
+    BLOOD_HEART(3, "\uE003", "Bloedhart", 1, true, 60, 45, 0, 0x990000, 0xE74C3C),
+    LIGHT_HEART(4, "\uE004", "Lichthart", 1, true, 120, 90, 0, 0xF1C40F, 0xFEF9E7),
+    FIRE_HEART(5, "\uE005", "Vuurhart", 1, true, 120, 60, 0, 0xE65100, 0xFFB74D),
+    SOUL_HEART(6, "\uE006", "Zielenhart", 1, false, 45, 90, 0, 0x00ACC1, 0x80DEEA),
+    GHOST_HEART(7, "\uE007", "Geesthart", 1, false, 120, 60, 0, 0xB0BEC5, 0xECEFF1),
+    WIND_HEART(8, "\uE008", "Windhart", 1, true, 45, 0, 10, 0x81D4FA, 0xE1F5FE),
+    IRON_HEART(9, "\uE009", "IJzerhart", 1, true, 90, 90, 0, 0x78909C, 0xCFD8DC),
+    CHRONOS_HEART(10, "\uE00A", "Chronoshart", 1, false, 90, 120, 0, 0xD4AF37, 0x4DD0E1),
+    RIFT_HEART(11, "\uE00B", "Breukhart", 1, false, 120, 60, 0, 0x7B1FA2, 0xEA80FC),
+    CRYSTAL_HEART(12, "\uE00C", "Kristalhart", 1, false, 90, 60, 0, 0x00E5FF, 0xB388FF),
+    COMBAT_HEART(13, "\uE00D", "Strijdhart", 1, false, 45, 90, 0, 0xD32F2F, 0xFF8A80),
+    ANOMALIE_HEART(14, "\uE00E", "Anomaliehart", 1, false, 60, 60, 0, 0xFF007F, 0x00FFAA),
+    GRAVITY_HEART(15, "\uE00F", "Zwaartekrachthart", 1, false, 45, 90, 0, 0x4527A0, 0x9575CD);
 
     //times in seconds
 
@@ -34,8 +35,12 @@ public enum HeartTypes {
     private final int active1Cooldown;
     private final int active2Cooldown;
     private final int passiveCooldown;
+    private final TextColor color;
+    private final TextColor accentColor;
 
-    HeartTypes(int id, String symbol, String displayName, int weight, boolean hasPassive, int active1Cooldown, int active2Cooldown, int passiveCooldown) {
+    HeartTypes(int id, String symbol, String displayName, int weight, boolean hasPassive,
+               int active1Cooldown, int active2Cooldown, int passiveCooldown,
+               int colorHex, int accentColorHex) {
         this.id = id;
         this.symbol = symbol;
         this.displayName = displayName;
@@ -44,6 +49,8 @@ public enum HeartTypes {
         this.active1Cooldown = active1Cooldown;
         this.active2Cooldown = active2Cooldown;
         this.passiveCooldown = passiveCooldown;
+        this.color = TextColor.color(colorHex);
+        this.accentColor = TextColor.color(accentColorHex);
     }
 
     public int getId() {
@@ -89,6 +96,10 @@ public enum HeartTypes {
     public long getPassiveCooldownTicks() {
         return passiveCooldown * 20L;
     }
+
+    public TextColor getColor() { return color; }
+
+    public TextColor getAccentColor() { return accentColor; }
 
     private static final NamespacedKey HEART_KEY = new NamespacedKey("ihaveahearton", "heartid");
 

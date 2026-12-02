@@ -1,5 +1,6 @@
 package me.rlchart.iHaveAHeartOn.Framework;
 
+import me.rlchart.iHaveAHeartOn.Ability.AbilityHandler;
 import me.rlchart.iHaveAHeartOn.TextVisuals.MessageProviders;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
@@ -18,6 +19,13 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class HeartCommand implements CommandExecutor, TabCompleter {
+
+    private final AbilityHandler abilityHandler;
+
+    public HeartCommand(AbilityHandler abilityHandler) {
+        this.abilityHandler = abilityHandler;
+    }
+
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) return true;
