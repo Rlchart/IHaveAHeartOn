@@ -40,5 +40,6 @@ public class HeartRedeem implements Listener {
         //player.playSound(player, Sound.BLOCK_BEACON_ACTIVATE, SoundCategory.MASTER, 1, 0);
 
         HeartManager.setHeart(player, heart);
+        abilityHandler.notifyEquip(player, heart);
     }
 }

@@ -7,6 +7,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
@@ -22,6 +23,10 @@ public class AbilityHandler implements Listener {
     public AbilityHandler(Plugin plugin) {
         this.plugin = plugin;
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
+    }
+
+    public Plugin getPlugin() {
+        return plugin;
     }
 
     public void register(HeartBase heart) {
@@ -128,6 +133,20 @@ public class AbilityHandler implements Listener {
     public void notifyEquip(Player player, HeartTypes type) {
         HeartBase heart = hearts.get(type);
         if (heart != null) heart.onEquip(player);
+    }
+
+    public void cleanupAll() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            cleanupPlayer(player);
+        }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        HeartTypes type = HeartManager.getHeart(event.getPlayer());
+        if (type != null) {
+            notifyEquip(event.getPlayer(), type);
+        }
     }
 
     @EventHandler

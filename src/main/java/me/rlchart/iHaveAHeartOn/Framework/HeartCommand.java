@@ -68,6 +68,7 @@ public class HeartCommand implements CommandExecutor, TabCompleter {
 
         player.playSound(player, Sound.BLOCK_BEACON_DEACTIVATE, SoundCategory.MASTER, 1, 2);
         //player.playSound(player, Sound.BLOCK_BEACON_DEACTIVATE, SoundCategory.MASTER, 1, 0);
+        abilityHandler.cleanupPlayer(player);
         HeartManager.removeHeart(player);
 
         HeartManager.giveItem(player, HeartManager.giveHeart(heart));

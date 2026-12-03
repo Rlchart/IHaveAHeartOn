@@ -31,7 +31,10 @@ public class ActionbarStatus extends BukkitRunnable {
             }
 
             String a1 = formatState(abilityHandler.getState(player.getUniqueId(), AbilitySlot.ACTIVE_1));
-            String a2 = formatState(abilityHandler.getState(player.getUniqueId(), AbilitySlot.ACTIVE_2));
+            AbilitySlot rightSlot = (activeHeart.getActive2Cooldown() == 0 && activeHeart.hasPassive() && activeHeart.getPassiveCooldown() > 0)
+                    ? AbilitySlot.PASSIVE
+                    : AbilitySlot.ACTIVE_2;
+            String a2 = formatState(abilityHandler.getState(player.getUniqueId(), rightSlot));
 
             Component actionBar = Component.text(a1 + " - " + activeHeart.getSymbol() + " - " + a2)
                     .shadowColor(ShadowColor.none())

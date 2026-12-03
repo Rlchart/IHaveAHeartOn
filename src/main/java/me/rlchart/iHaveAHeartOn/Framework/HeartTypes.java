@@ -18,12 +18,12 @@ public enum HeartTypes {
     GHOST_HEART(7, "\uE007", "Geesthart", 1, false, 120, 60, 0, 0xB0BEC5, 0xECEFF1),
     WIND_HEART(8, "\uE008", "Windhart", 1, true, 45, 0, 10, 0x81D4FA, 0xE1F5FE),
     IRON_HEART(9, "\uE009", "IJzerhart", 1, true, 90, 90, 0, 0x78909C, 0xCFD8DC),
-    CHRONOS_HEART(10, "\uE00A", "Chronoshart", 1, false, 90, 120, 0, 0xD4AF37, 0x4DD0E1),
-    RIFT_HEART(11, "\uE00B", "Breukhart", 1, false, 120, 60, 0, 0x7B1FA2, 0xEA80FC),
-    CRYSTAL_HEART(12, "\uE00C", "Kristalhart", 1, false, 90, 60, 0, 0x00E5FF, 0xB388FF),
-    COMBAT_HEART(13, "\uE00D", "Strijdhart", 1, false, 45, 90, 0, 0xD32F2F, 0xFF8A80),
-    ANOMALIE_HEART(14, "\uE00E", "Anomaliehart", 1, false, 60, 60, 0, 0xFF007F, 0x00FFAA),
-    GRAVITY_HEART(15, "\uE00F", "Zwaartekrachthart", 1, false, 45, 90, 0, 0x4527A0, 0x9575CD);
+    CHRONOS_HEART(10, "\uE010", "Chronoshart", 1, false, 90, 120, 0, 0xD4AF37, 0x4DD0E1),
+    RIFT_HEART(11, "\uE011", "Breukhart", 1, false, 120, 60, 0, 0x7B1FA2, 0xEA80FC),
+    CRYSTAL_HEART(12, "\uE012", "Kristalhart", 1, false, 90, 60, 0, 0x00E5FF, 0xB388FF),
+    COMBAT_HEART(13, "\uE013", "Strijdhart", 1, false, 45, 90, 0, 0xD32F2F, 0xFF8A80),
+    ANOMALY_HEART(14, "\uE014", "Anomaliehart", 1, false, 60, 60, 0, 0xFF007F, 0x00FFAA),
+    GRAVITY_HEART(15, "\uE015", "Zwaartekrachthart", 1, false, 45, 90, 0, 0x4527A0, 0x9575CD);
 
     //times in seconds
 

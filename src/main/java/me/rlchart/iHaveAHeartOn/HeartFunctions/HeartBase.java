@@ -6,6 +6,12 @@ import me.rlchart.iHaveAHeartOn.Ability.AbilityState;
 import me.rlchart.iHaveAHeartOn.Framework.HeartManager;
 import me.rlchart.iHaveAHeartOn.Framework.HeartTypes;
 import me.rlchart.iHaveAHeartOn.TextVisuals.MessageProviders;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.util.RayTraceResult;
@@ -35,12 +41,30 @@ public abstract class HeartBase implements Listener {
 
     public void onCooldownBlocked(Player player, AbilitySlot slot, AbilityState state) {
         player.sendMessage(MessageProviders.ErrorMessage(
-                String.format("Noch %.1fs Cooldown!", state.getRemainingCooldownSeconds())
+                String.format("Noch %d Sekunden", state.getRemainingCooldownSeconds())
         ));
     }
 
     protected boolean hasThisHeart(Player player) {
         return HeartManager.getHeart(player) == this.type;
+    }
+
+    protected NamespacedKey key(String suffix) {
+        return new NamespacedKey(handler.getPlugin(), type.name().toLowerCase() + "_" + suffix);
+    }
+
+    protected void applyTransientModifier(Player player, Attribute attribute, NamespacedKey key, double amount, AttributeModifier.Operation op) {
+        AttributeInstance instance = player.getAttribute(attribute);
+        if (instance == null) return;
+        instance.removeModifier(key);
+        instance.addTransientModifier(new AttributeModifier(key, amount, op));
+    }
+
+    protected void removeModifier(Player player, Attribute attribute, NamespacedKey key) {
+        AttributeInstance instance = player.getAttribute(attribute);
+        if (instance != null) {
+            instance.removeModifier(key);
+        }
     }
 
     protected Player getTargetPlayer(Player caster, double maxDistance) {
@@ -51,14 +75,20 @@ public abstract class HeartBase implements Listener {
                 0.5,
                 entity -> entity instanceof Player target
                         && !target.getUniqueId().equals(caster.getUniqueId())
+                        && target.getGameMode() != GameMode.SPECTATOR
                         && !isTeammate(caster, target)
         );
         return (result != null && result.getHitEntity() instanceof Player target) ? target : null;
     }
 
     protected List<Player> getNearbyEnemies(Player caster, double radius) {
-        return caster.getLocation().getNearbyPlayers(radius).stream()
+        return getNearbyEnemies(caster.getLocation(), caster, radius);
+    }
+
+    protected List<Player> getNearbyEnemies(Location center, Player caster, double radius) {
+        return center.getNearbyPlayers(radius).stream()
                 .filter(p -> !p.getUniqueId().equals(caster.getUniqueId()))
+                .filter(p -> p.getGameMode() != GameMode.SPECTATOR)
                 .filter(p -> !isTeammate(caster, p))
                 .toList();
     }
