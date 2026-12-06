@@ -11,4 +11,7 @@ public class MessageProviders {
     public static Component WarningMessage(String in){
         return MiniMessage.miniMessage().deserialize("<#f8c22b>⚠ <#f79602><input>", Placeholder.unparsed("input", in));
     }
+    public static Component SuccessMessage(String in){
+        return MiniMessage.miniMessage().deserialize("<#2ecc71>✔ <#a9dfbf><input>", Placeholder.unparsed("input", in));
+    }
 }

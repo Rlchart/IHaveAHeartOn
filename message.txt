@@ -1,0 +1,165 @@
+HerzSMP – Plugin-Konzept
+1. Shadow Herz
+Active 1 – Shadow Teleport
+- Der Spieler setzt einen Punkt in Blickrichtung. Bei erneuter Aktivierung teleportiert er sich dorthin.
+- Beim Teleport erhalten andere Spieler in seiner Nähe für 2 Sekunden Blindness.
+- Der Cooldown beginnt erst nach dem Teleport, nicht beim Setzen des Punktes.
+- Cooldown: 60 Sekunden
+Active 2 – Shadow Strike
+- Die nächsten Hits hinterlassen Schattenpartikel in Form eines Halbmondes.
+- Der Attack-Cooldown wird verkürzt, wodurch der Spieler schneller zuschlagen kann.
+- Cooldown: 45 Sekunden
+2. Life Herz
+Passive – Vitality
+
+- Der Spieler besitzt dauerhaft 12 Herzen.
+
+Active 1 – Overheal
+- Der Spieler erhält für 30 Sekunden die doppelte Anzahl an Absorptionsherzen.
+- Cooldown: 90 Sekunden
+Active 2 – Heart Drain
+- Der nächste Treffer entzieht dem Gegner für 15 Sekunden 2 maximale Herzen.
+- Cooldown: 120 Sekunden
+3. Blood Herz
+Passive – Bloodlust
+
+- Permanent Strength I.
+
+Active 1 – Lifesteal
+- Der Spieler heilt sich für eine bestimmte Zeit bei jedem erfolgreichen Treffer.
+- Cooldown: 60 Sekunden
+Active 2 – Blood Tracking
+- Bei Aktivierung öffnet sich ein GUI mit den Spielerköpfen aller aktuell online befindlichen Spieler.
+- Durch Anklicken eines Spielerkopfes kann der Spieler auswählen, wen er tracken möchte.
+- Cooldown: 45 Sekunden
+4. Light Herz
+Passive – Lightness
+- Permanent Speed I.
+- Bei Verwendung eines Speed-I-Tranks erhält der Spieler stattdessen Speed II.
+Active 1 – Light Beam
+- Der Spieler kann einen Lichtstrahl aufladen, dessen Stärke sich innerhalb von 90 Sekunden von 0 % auf 100 % erhöht.
+- Der Schaden und die visuellen Effekte skalieren mit dem Aufladungsgrad.
+- Bei 100 % Aufladung erhält der Lichtstrahl einen zusätzlichen, deutlichen Schadens- und Effektboost.
+- Cooldown: 120 Sekunden
+Active 2 – Lightning Strike
+- Alle anderen Spieler innerhalb eines Radius von 10 Blöcken werden von einem Blitz getroffen.
+- Für jeden Spieler wird ein eigener Blitz erzeugt.
+- Cooldown: 90 Sekunden
+5. Fire Herz
+Passive – Fire Resistance
+
+- Permanent Fire Resistance.
+
+Active 1 – Meteor
+- Der Spieler schießt einen großen Meteoriten in Blickrichtung.
+- Beim Aufprall auf einen Spieler oder Block löst dieser eine große Explosion aus.
+- Die Partikeleffekte werden dezent gehalten, damit die Sicht während des Kampfes nicht eingeschränkt wird.
+- Cooldown: 120 Sekunden
+Active 2 – Fire Aspect
+- Die Hits des Spielers erhalten für 15 Sekunden Fire Aspect.
+- Cooldown: 60 Sekunden
+6. Soul Herz
+Active 1 – Soul Zone
+- Der Spieler erzeugt eine Zone um sich herum, in der andere Spieler für 15 Sekunden den Wither-Effekt erhalten.
+- Cooldown: 45 Sekunden
+Active 2 – Soul Extraction
+- Der Spieler reißt die Seele seines Gegners symbolisch aus dessen Körper und schleudert sie etwa 10 Blöcke zurück.
+- Der Gegner befindet sich im Spectator-Modus, während sein Körper bewegungsunfähig zurückbleibt.
+- Der Gegner muss selbstständig zu seinem Körper zurückfliegen und diesen mit einem Linksklick anklicken, um in seinen Körper zurückzukehren.
+- Es findet keine automatische Rückkehr statt.
+- Cooldown: 90 Sekunden
+7. Ghost Herz
+Active 1 – Ghost Mode
+- Der Spieler wird für 10 Sekunden vollständig unsichtbar, einschließlich seiner Rüstung und Ausrüstung.
+- Jede Sekunde wird er für einen kurzen Moment sichtbar und anschließend wieder vollständig unsichtbar.
+- Während der Fähigkeit erhält der Spieler keinen Schaden.
+- Cooldown: 120 Sekunden
+Active 2 – Ghost Vision
+- Der Spieler kann andere Spieler für 15 Sekunden durch Wände sehen.
+- Der Glowing-Effekt ist ausschließlich für den Träger des Ghost Herzens sichtbar.
+- Cooldown: 60 Sekunden
+8. Wind Herz
+Passive 1 – Wind Charges
+
+- Wind Charges haben eine 30-prozentige Chance, Gegner beim Aufprall kurzzeitig zu stunnen.
+
+Passive 2 – Feather Fall
+
+- Der Spieler erhält keinen Fallschaden.
+
+Passive 3 – Double Jump
+- Der Spieler kann in der Luft einen zusätzlichen Sprung ausführen.
+- Cooldown: 10 Sekunden
+Active 1 – Wind Dash
+- Der Spieler dashst in Blickrichtung.
+- Der Dash verursacht Flächenschaden.
+- Beim Landen erzeugt der Spieler ein kleines Erdbeben, das Gegnern in seiner Umgebung Schaden zufügt.
+- Cooldown: 45 Sekunden
+9. Iron Herz
+Passive – Auto Smelt
+
+- Abgebaute schmelzbare Erze werden automatisch geschmolzen.
+
+Active 1 – Metal Upgrade
+- Die Rüstung und das Schwert des Spielers erhalten für 20 Sekunden eine Verbesserung ihrer vorhandenen Verzauberungsstufen um eine Stufe (z. B. Protection III auf Protection IV).
+- Cooldown: 90 Sekunden
+Active 2 – Magnetic Pull
+- Ein Gegner wird mit hoher Kraft vom Spieler weggeschleudert und anschließend wieder zu ihm herangezogen.
+- Dieser Vorgang wird zweimal ausgeführt.
+- Der Gegner erhält dabei Schaden und kann seine Bewegung nicht kontrollieren.
+- Cooldown: 90 Sekunden
+10. Chronos Herz
+Active 1 – Rewind
+- Der Spieler speichert seine aktuelle Position.
+- Nach einigen Sekunden wird er automatisch zu dieser Position zurückteleportiert.
+- Cooldown: 90 Sekunden
+Active 2 – Time Field
+- Der Spieler erschafft eine 3–4 Blöcke große Zone, in der alle Spieler und Vorgänge verlangsamt werden.
+- Sowohl die Bewegungsgeschwindigkeit als auch die Angriffsgeschwindigkeit werden innerhalb der Zone reduziert.
+- Cooldown: 120 Sekunden
+11. Rift Herz
+Active 1 – Rift Border
+- Der Spieler erschafft eine 8 × 8 Blöcke große Minecraft-Worldborder um sich herum.
+- Die Border besitzt keine Höhenbegrenzung.
+- Gegner innerhalb der Border können diese nicht verlassen.
+- Der Träger und seine Teammitglieder können die Border problemlos durchqueren.
+- Cooldown: 120 Sekunden
+Active 2 – Rift Swap
+- Der Spieler tauscht seine Position mit dem Gegner, den er zuletzt gehittet hat.
+- Cooldown: 60 Sekunden
+12. Crystal Herz
+Active 1 – Crystal Freeze
+- Der Spieler friert einen Gegner für 5 Sekunden ein.
+- Der Gegner kann weiterhin seine Hotbar benutzen und mit seinen Items interagieren.
+- Während des Freezes kann der Gegner weder seine Position verändern noch durch Knockback bewegt werden.
+- Cooldown: 90 Sekunden
+Active 2 – Crystal Barrage
+- Der Spieler erschafft 5 kleine, spitze Kristalle um sich herum.
+- Durch erneute Aktivierung wird jeweils ein einzelner Kristall in Blickrichtung abgeschossen.
+- Cooldown: 60 Sekunden
+13. Combat Herz
+Active 1 – Auto Crit
+- Der Spieler führt für 10 Sekunden automatisch kritische Treffer aus.
+- Cooldown: 45 Sekunden
+Active 2 – Aimbot
+- Die abgeschossenen Pfeile des Spielers verfolgen automatisch gegnerische Spieler.
+- Dauer: Noch festzulegen
+- Cooldown: Noch festzulegen
+14. Anomalie Herz
+Active 1 – Reverse Controls
+- Die Bewegungssteuerung des Gegners wird vollständig umgekehrt:
+  - W → S
+  - S → W
+  - D → A
+  - A → D
+- Cooldown: 60 Sekunden
+Active 2 – Miniature
+- Der Spieler schrumpft für 10 Sekunden auf eine Größe von einem Block.
+- Cooldown: 60 Sekunden
+15. Gravity Herz
+Active 1 – Earth Manipulation
+- Der Spieler kann 4–5 Blöcke aus dem Boden reißen und diese anschließend einzeln mit Linksklick in Blickrichtung auf Gegner werfen.
+- Cooldown: 45 Sekunden
+Active 2 – Gravity Crush
+- Alle anderen Spieler innerhalb eines Radius von 10 Blöcken werden hoch in die Luft geschleudert und anschließend mit hoher Geschwindigkeit auf den Boden geschmettert.
+- Cooldown: 90 Sekunden

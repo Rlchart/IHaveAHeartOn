@@ -4,6 +4,7 @@ import me.rlchart.iHaveAHeartOn.Ability.AbilityCommand;
 import me.rlchart.iHaveAHeartOn.Ability.AbilityHandler;
 import me.rlchart.iHaveAHeartOn.Framework.HeartCommand;
 import me.rlchart.iHaveAHeartOn.Framework.HeartDrop;
+import me.rlchart.iHaveAHeartOn.Framework.HeartItemFactory;
 import me.rlchart.iHaveAHeartOn.Framework.HeartRedeem;
 import me.rlchart.iHaveAHeartOn.HeartFunctions.*;
 import me.rlchart.iHaveAHeartOn.HeartFunctions.Special.PlayerHandler;
@@ -17,6 +18,7 @@ public final class IHaveAHeartOn extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        HeartItemFactory.init(this);
         this.abilityHandler = new AbilityHandler(this);
 
         // heart registries
@@ -44,7 +46,7 @@ public final class IHaveAHeartOn extends JavaPlugin {
         this.playerHandler = new PlayerHandler(this);
         getServer().getPluginManager().registerEvents(playerHandler, this);
 
-        new ActionbarStatus(abilityHandler).runTaskTimer(this, 0L, 5L);
+        new ActionbarStatus(abilityHandler).runTaskTimer(this, 0L, 2L);
     }
 
     @Override

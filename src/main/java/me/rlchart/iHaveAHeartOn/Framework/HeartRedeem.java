@@ -1,8 +1,6 @@
 package me.rlchart.iHaveAHeartOn.Framework;
 
 import me.rlchart.iHaveAHeartOn.Ability.AbilityHandler;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
@@ -12,7 +10,6 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.persistence.PersistentDataType;
 
 public class HeartRedeem implements Listener {
 
@@ -31,7 +28,6 @@ public class HeartRedeem implements Listener {
         ItemStack item = player.getInventory().getItemInMainHand();
 
         if (HeartManager.hasHeart(player)) return;
-        if (item.getType() != Material.ECHO_SHARD) return;
         HeartTypes heart = HeartTypes.fromItem(item);
         if (heart == null) return;
 
