@@ -105,6 +105,7 @@ public class BloodHeart extends HeartBase {
         List<Player> targets = Bukkit.getOnlinePlayers().stream()
                 .filter(p -> !p.getUniqueId().equals(player.getUniqueId()))
                 .filter(p -> !PlayerHandler.isVanished(p))
+                .filter(p -> !p.hasPotionEffect(PotionEffectType.INVISIBILITY))
                 .map(p -> (Player) p)
                 .toList();
 

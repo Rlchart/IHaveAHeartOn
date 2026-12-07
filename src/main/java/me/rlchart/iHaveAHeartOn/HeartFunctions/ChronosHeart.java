@@ -48,7 +48,7 @@ public class ChronosHeart extends HeartBase {
     private final NamespacedKey timeFieldJumpStrengthKey;
 
     private final Map<UUID, Location> activeFields = new HashMap<>();
-    private final Set<UUID> slowedPlayers = new HashSet<>();
+    public static Set<UUID> slowedPlayers = new HashSet<>();
 
     public ChronosHeart(AbilityHandler handler) {
         super(handler, HeartTypes.CHRONOS_HEART);

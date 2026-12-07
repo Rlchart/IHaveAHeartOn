@@ -44,7 +44,7 @@ public class SoulHeart extends HeartBase {
 
     private record ExtractedSoul(UUID bodyId, GameMode previousMode) {}
 
-    private final Map<UUID, ExtractedSoul> extractedSouls = new HashMap<>();
+    public static Map<UUID, ExtractedSoul> extractedSouls = new HashMap<>();
 
     public SoulHeart(AbilityHandler handler) {
         super(handler, HeartTypes.SOUL_HEART);
