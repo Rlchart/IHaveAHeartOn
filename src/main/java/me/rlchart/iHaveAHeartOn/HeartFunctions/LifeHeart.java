@@ -79,14 +79,12 @@ public class LifeHeart extends HeartBase {
         player.setAbsorptionAmount(targetAbs);
 
         player.getWorld().playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 1.0f, 1.3f);
-        AbilityEffectCommons.particleHelix(player.getLocation(), Particle.DUST_COLOR_TRANSITION, 1.1, 2.2, 2.0, 32,
-                AbilityEffectCommons.dustTransition(0x2ECC71, 0xA9DFBF, 1.2f));
         player.getWorld().spawnParticle(Particle.HEART, player.getLocation().add(0, 1.2, 0), 10, 0.5, 0.5, 0.5, 0);
 
         handler.runTimer(player, AbilitySlot.ACTIVE_1, 10L, 10L, () -> {
             if (!state.isActive()) return;
             AbilityEffectCommons.particleRing(player, player.getLocation().add(0, 0.15, 0),
-                    Particle.DUST, 0.9f, 12, false, AbilityEffectCommons.dust(0x2ECC71, 1.0f));
+                    Particle.DUST_COLOR_TRANSITION, 0.9f, 12, false, AbilityEffectCommons.dustTransition(0xFF4D49, 0xA40020, 1.2f));
         });
     }
 
@@ -118,7 +116,7 @@ public class LifeHeart extends HeartBase {
         state.setCharges(1);
         player.playSound(player.getLocation(), Sound.ENTITY_ALLAY_AMBIENT_WITH_ITEM, SoundCategory.PLAYERS, 1.0f, 0.8f);
         AbilityEffectCommons.particleRing(player, player.getLocation().add(0, 0.3, 0),
-                Particle.DUST, 0.8f, 16, false, AbilityEffectCommons.dust(0x2ECC71, 1.1f));
+                Particle.DUST_COLOR_TRANSITION, 0.8f, 16, false, AbilityEffectCommons.dustTransition(0xFF4D49, 0xA40020, 1.2f));
     }
 
     @EventHandler
@@ -133,9 +131,8 @@ public class LifeHeart extends HeartBase {
         applyDrain(victim);
         AbilityEffectCommons.particleLine(attacker, victim.getEyeLocation(), attacker.getEyeLocation(),
                 Particle.DUST_COLOR_TRANSITION, 0.25, false,
-                AbilityEffectCommons.dustTransition(0x2ECC71, 0x990000, 1.3f));
+                AbilityEffectCommons.dustTransition(0xFF4D49, 0xA40020, 1.5f));
         victim.getWorld().playSound(victim.getLocation(), Sound.ENTITY_WITHER_SHOOT, SoundCategory.PLAYERS, 0.8f, 1.2f);
-        victim.sendMessage(MessageProviders.WarningMessage("Dir wurden 2 maximale Herzen entzogen!"));
 
         handler.cancelTasks(attacker.getUniqueId(), AbilitySlot.ACTIVE_2);
         handler.startDefaultCooldown(attacker, type, AbilitySlot.ACTIVE_2);
@@ -180,5 +177,18 @@ public class LifeHeart extends HeartBase {
         if (slot == AbilitySlot.ACTIVE_1) {
             cleanupOverheal(player);
         }
+    }
+
+    @Override
+    public void onDisable() {
+        for (UUID uuid : new java.util.ArrayList<>(drainedVictims.keySet())) {
+            BukkitTask task = drainedVictims.remove(uuid);
+            if (task != null) task.cancel();
+            Player victim = Bukkit.getPlayer(uuid);
+            if (victim != null && victim.isOnline()) {
+                removeModifier(victim, Attribute.MAX_HEALTH, drainKey);
+            }
+        }
+        drainedVictims.clear();
     }
 }

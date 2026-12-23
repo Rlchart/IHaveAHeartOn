@@ -7,6 +7,7 @@ public class AbilityState {
     private long cooldownEndMs = 0L;
     private long activeEndMs = 0L;
     private long chargeStartMs = 0L;
+    private double chargeMaxSeconds = 0.0;
     private int charges = 0;
     private final Map<String, Object> data = new HashMap<>();
 
@@ -46,8 +47,17 @@ public class AbilityState {
     }
 
     public void startCharging() {
+        startCharging(0.0);
+    }
+
+    public void startCharging(double maxSeconds) {
         this.chargeStartMs = System.currentTimeMillis();
+        this.chargeMaxSeconds = maxSeconds;
         this.phase = AbilityPhase.CHARGING;
+    }
+
+    public double getChargeProgress() {
+        return getChargeProgress(this.chargeMaxSeconds);
     }
 
     public double getChargeProgress(double maxSeconds) {
@@ -86,5 +96,6 @@ public class AbilityState {
         charges = 0;
         activeEndMs = 0L;
         chargeStartMs = 0L;
+        chargeMaxSeconds = 0.0;
     }
 }

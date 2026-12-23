@@ -1,5 +1,14 @@
 package me.rlchart.iHaveAHeartOn.HeartFunctions;
 
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.PacketListenerAbstract;
+import com.github.retrooper.packetevents.event.PacketListenerCommon;
+import com.github.retrooper.packetevents.event.PacketListenerPriority;
+import com.github.retrooper.packetevents.event.PacketSendEvent;
+import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
+import com.github.retrooper.packetevents.protocol.entity.data.EntityDataTypes;
+import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
 import me.rlchart.iHaveAHeartOn.Ability.AbilityEffectCommons;
 import me.rlchart.iHaveAHeartOn.Ability.AbilityHandler;
 import me.rlchart.iHaveAHeartOn.Ability.AbilitySlot;
@@ -7,35 +16,88 @@ import me.rlchart.iHaveAHeartOn.Ability.AbilityState;
 import me.rlchart.iHaveAHeartOn.Framework.HeartTypes;
 import me.rlchart.iHaveAHeartOn.TextVisuals.MessageProviders;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
+import org.bukkit.FluidCollisionMode;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.util.Transformation;
-import org.joml.AxisAngle4f;
-import org.joml.Vector3f;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Vector;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class GhostHeart extends HeartBase {
 
     private static final double GHOST_MODE_SECONDS = 10.0;
     private static final double GHOST_VISION_SECONDS = 15.0;
     private static final double VISION_RADIUS = 64.0;
+    private static final byte GLOWING_FLAG = 0x40;
+    private static final long VISION_UPDATE_PERIOD_TICKS = 2L;
 
-    private final Map<UUID, Map<UUID, BlockDisplay>> visionDisplays = new HashMap<>();
+    private final Map<UUID, Map<UUID, Integer>> activeVisionTargets = new HashMap<>();
+    private final Map<UUID, Set<Integer>> activeGlowingEntityIds = new ConcurrentHashMap<>();
+    private PacketListenerCommon packetListener;
 
     public GhostHeart(AbilityHandler handler) {
         super(handler, HeartTypes.GHOST_HEART);
+        registerPacketListener();
+    }
+
+    private boolean isPacketEventsEnabled() {
+        return Bukkit.getPluginManager().isPluginEnabled("packetevents");
+    }
+
+    private void registerPacketListener() {
+        if (!isPacketEventsEnabled()) {
+            return;
+        }
+        this.packetListener = PacketEvents.getAPI().getEventManager().registerListener(
+                new PacketListenerAbstract(PacketListenerPriority.NORMAL) {
+                    @Override
+                    @SuppressWarnings("unchecked")
+                    public void onPacketSend(PacketSendEvent event) {
+                        if (event.getPacketType() != PacketType.Play.Server.ENTITY_METADATA) {
+                            return;
+                        }
+                        if (event.getUser() == null || event.getUser().getUUID() == null) {
+                            return;
+                        }
+                        Set<Integer> glowingIds = activeGlowingEntityIds.get(event.getUser().getUUID());
+                        if (glowingIds == null || glowingIds.isEmpty()) {
+                            return;
+                        }
+
+                        WrapperPlayServerEntityMetadata wrapper = new WrapperPlayServerEntityMetadata(event);
+                        if (!glowingIds.contains(wrapper.getEntityId())) {
+                            return;
+                        }
+
+                        for (EntityData<?> data : wrapper.getEntityMetadata()) {
+                            if (data.getIndex() == 0 && data.getValue() instanceof Byte flags) {
+                                if ((flags & GLOWING_FLAG) == 0) {
+                                    ((EntityData<Byte>) data).setValue((byte) (flags | GLOWING_FLAG));
+                                    event.markForReEncode(true);
+                                }
+                                break;
+                            }
+                        }
+                    }
+                }
+        );
     }
 
     @Override
@@ -51,12 +113,12 @@ public class GhostHeart extends HeartBase {
 
         hidePlayer(player);
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_VEX_AMBIENT, SoundCategory.PLAYERS, 1.0f, 1.2f);
-        AbilityEffectCommons.particleRing(player, player.getLocation().add(0, 0.5, 0), Particle.CLOUD, 1.0f, 16, false);
+        AbilityEffectCommons.particleRing(player, player.getLocation().add(0, 0.5, 0), Particle.POOF, 1.0f, 16, false);
 
         handler.runTimer(player, AbilitySlot.ACTIVE_1, 20L, 20L, () -> {
             if (!state.isActive()) return;
             revealPlayer(player);
-            player.getWorld().spawnParticle(Particle.CLOUD, player.getLocation().add(0, 1.0, 0), 6, 0.2, 0.3, 0.2, 0.01);
+            player.getWorld().spawnParticle(Particle.WHITE_SMOKE, player.getLocation().add(0.25, 1.0, 0.25), 20, 0.2, 0.3, 0.2, 0.01);
             handler.runLater(player, AbilitySlot.ACTIVE_1, 4L, () -> {
                 if (state.isActive()) {
                     hidePlayer(player);
@@ -102,9 +164,14 @@ public class GhostHeart extends HeartBase {
 
     @Override
     public void onActive2(Player player, AbilityState state) {
+        if (!isPacketEventsEnabled()) {
+            player.sendMessage(MessageProviders.ErrorMessage("PacketEvents ist nicht aktiv!"));
+            return;
+        }
+
         boolean started = handler.startTimedAbility(player, type, AbilitySlot.ACTIVE_2, GHOST_VISION_SECONDS, () -> {
             handler.cancelTasks(player.getUniqueId(), AbilitySlot.ACTIVE_2);
-            clearVisionDisplays(player.getUniqueId());
+            clearVisionGlow(player);
         });
         if (!started) {
             player.sendMessage(MessageProviders.ErrorMessage("Ghost Vision ist bereits aktiv!"));
@@ -112,53 +179,126 @@ public class GhostHeart extends HeartBase {
         }
 
         player.playSound(player.getLocation(), Sound.BLOCK_BEACON_AMBIENT, SoundCategory.PLAYERS, 1.0f, 1.6f);
-        Map<UUID, BlockDisplay> map = visionDisplays.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>());
+        activeVisionTargets.put(player.getUniqueId(), new HashMap<>());
+        activeGlowingEntityIds.put(player.getUniqueId(), ConcurrentHashMap.newKeySet());
 
-        for (Player other : Bukkit.getOnlinePlayers()) {
-            if (other.getUniqueId().equals(player.getUniqueId())) continue;
-            if (!other.getWorld().equals(player.getWorld())) continue;
-            if (other.getLocation().distanceSquared(player.getLocation()) > VISION_RADIUS * VISION_RADIUS) continue;
-
-            BlockDisplay display = other.getWorld().spawn(other.getLocation(), BlockDisplay.class, bd -> {
-                bd.setBlock(Bukkit.createBlockData(Material.WHITE_STAINED_GLASS));
-                bd.setVisibleByDefault(false);
-                bd.setGlowing(true);
-                bd.setGlowColorOverride(Color.fromRGB(0xECEFF1));
-                bd.setTransformation(new Transformation(
-                        new Vector3f(-0.275f, 0.0f, -0.275f),
-                        new AxisAngle4f(0, 0, 1, 0),
-                        new Vector3f(0.55f, 1.75f, 0.55f),
-                        new AxisAngle4f(0, 0, 1, 0)
-                ));
-            });
-            player.showEntity(handler.getPlugin(), display);
-            map.put(other.getUniqueId(), display);
-        }
-
-        handler.runTimer(player, AbilitySlot.ACTIVE_2, 2L, 2L, () -> {
-            if (!state.isActive()) return;
-            Map<UUID, BlockDisplay> displays = visionDisplays.get(player.getUniqueId());
-            if (displays == null) return;
-
-            for (Map.Entry<UUID, BlockDisplay> entry : displays.entrySet()) {
-                Player target = Bukkit.getPlayer(entry.getKey());
-                BlockDisplay bd = entry.getValue();
-                if (target != null && target.isOnline() && bd.isValid() && target.getWorld().equals(bd.getWorld())) {
-                    Location loc = target.getLocation();
-                    loc.setYaw(0);
-                    loc.setPitch(0);
-                    bd.teleport(loc);
-                }
-            }
+        handler.runTimer(player, AbilitySlot.ACTIVE_2, 0L, VISION_UPDATE_PERIOD_TICKS, () -> {
+            if (!state.isActive() || !player.isOnline()) return;
+            updateVisionGlow(player);
         });
     }
 
-    private void clearVisionDisplays(UUID uuid) {
-        Map<UUID, BlockDisplay> displays = visionDisplays.remove(uuid);
-        if (displays != null) {
-            displays.values().forEach(d -> {
-                if (d.isValid()) d.remove();
-            });
+    private void updateVisionGlow(Player viewer) {
+        Map<UUID, Integer> glowingTargets = activeVisionTargets.computeIfAbsent(viewer.getUniqueId(), k -> new HashMap<>());
+        Set<Integer> glowingIds = activeGlowingEntityIds.computeIfAbsent(viewer.getUniqueId(), k -> ConcurrentHashMap.newKeySet());
+
+        double maxDistSq = VISION_RADIUS * VISION_RADIUS;
+        Set<UUID> stillGlowing = new HashSet<>();
+
+        for (Player target : Bukkit.getOnlinePlayers()) {
+            if (target.getUniqueId().equals(viewer.getUniqueId())) continue;
+            if (target.getGameMode() == GameMode.SPECTATOR) continue;
+            if (!viewer.canSee(target)) continue;
+            if (!target.getWorld().equals(viewer.getWorld())) continue;
+            if (target.getLocation().distanceSquared(viewer.getLocation()) > maxDistSq) continue;
+
+            if (isBehindBlocks(viewer, target)) {
+                UUID targetUuid = target.getUniqueId();
+                stillGlowing.add(targetUuid);
+                if (!glowingTargets.containsKey(targetUuid)) {
+                    glowingTargets.put(targetUuid, target.getEntityId());
+                    glowingIds.add(target.getEntityId());
+                    sendGlowPacket(viewer, target, true);
+                }
+            }
+        }
+
+        Iterator<Map.Entry<UUID, Integer>> iterator = glowingTargets.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<UUID, Integer> entry = iterator.next();
+            if (!stillGlowing.contains(entry.getKey())) {
+                iterator.remove();
+                glowingIds.remove(entry.getValue());
+                Player target = Bukkit.getPlayer(entry.getKey());
+                if (target != null && target.isOnline() && target.getWorld().equals(viewer.getWorld())) {
+                    sendGlowPacket(viewer, target, false);
+                }
+            }
+        }
+    }
+
+    private boolean isBehindBlocks(Player viewer, Player target) {
+        Location eye = viewer.getEyeLocation();
+        Location targetEye = target.getEyeLocation();
+        Location targetCenter = target.getLocation().add(0, target.getHeight() * 0.5, 0);
+        return isPointOccluded(eye, targetEye) && isPointOccluded(eye, targetCenter);
+    }
+
+    private boolean isPointOccluded(Location from, Location to) {
+        Vector delta = to.toVector().subtract(from.toVector());
+        double distance = delta.length();
+        if (distance < 0.05) {
+            return false;
+        }
+        RayTraceResult hit = from.getWorld().rayTraceBlocks(from, delta.normalize(), distance, FluidCollisionMode.NEVER, true);
+        return hit != null && hit.getHitBlock() != null;
+    }
+
+    private void sendGlowPacket(Player viewer, Player target, boolean glowing) {
+        if (!isPacketEventsEnabled() || !viewer.isOnline()) {
+            return;
+        }
+        byte flags = buildEntityFlags(target, glowing);
+        WrapperPlayServerEntityMetadata packet = new WrapperPlayServerEntityMetadata(
+                target.getEntityId(),
+                Collections.singletonList(new EntityData<>(0, EntityDataTypes.BYTE, flags))
+        );
+        PacketEvents.getAPI().getPlayerManager().sendPacketSilently(viewer, packet);
+    }
+
+    private byte buildEntityFlags(Player target, boolean glowing) {
+        byte flags = 0;
+        if (target.getFireTicks() > 0) flags |= 0x01;
+        if (target.isSneaking()) flags |= 0x02;
+        if (target.isSprinting()) flags |= 0x08;
+        if (target.isSwimming()) flags |= 0x10;
+        if (target.isInvisible()) flags |= 0x20;
+        if (glowing || target.isGlowing()) flags |= GLOWING_FLAG;
+        if (target.isGliding()) flags |= (byte) 0x80;
+        return flags;
+    }
+
+    private void clearVisionGlow(Player viewer) {
+        clearVisionGlow(viewer.getUniqueId());
+    }
+
+    private void clearVisionGlow(UUID viewerUuid) {
+        Map<UUID, Integer> removed = activeVisionTargets.remove(viewerUuid);
+        activeGlowingEntityIds.remove(viewerUuid);
+        if (removed != null) {
+            Player viewer = Bukkit.getPlayer(viewerUuid);
+            if (viewer != null && viewer.isOnline()) {
+                for (UUID targetUuid : removed.keySet()) {
+                    Player target = Bukkit.getPlayer(targetUuid);
+                    if (target != null && target.isOnline() && target.getWorld().equals(viewer.getWorld())) {
+                        sendGlowPacket(viewer, target, false);
+                    }
+                }
+            }
+        }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        UUID quittingUuid = event.getPlayer().getUniqueId();
+        for (Map.Entry<UUID, Map<UUID, Integer>> entry : activeVisionTargets.entrySet()) {
+            Integer removedId = entry.getValue().remove(quittingUuid);
+            if (removedId != null) {
+                Set<Integer> ids = activeGlowingEntityIds.get(entry.getKey());
+                if (ids != null) {
+                    ids.remove(removedId);
+                }
+            }
         }
     }
 
@@ -167,7 +307,22 @@ public class GhostHeart extends HeartBase {
         if (slot == AbilitySlot.ACTIVE_1) {
             revealPlayer(player);
         } else if (slot == AbilitySlot.ACTIVE_2) {
-            clearVisionDisplays(player.getUniqueId());
+            clearVisionGlow(player);
+        }
+    }
+
+    @Override
+    public void onDisable() {
+        for (UUID uuid : new ArrayList<>(activeVisionTargets.keySet())) {
+            clearVisionGlow(uuid);
+        }
+        activeGlowingEntityIds.clear();
+        if (packetListener != null && isPacketEventsEnabled()) {
+            PacketEvents.getAPI().getEventManager().unregisterListener(packetListener);
+            packetListener = null;
+        }
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            revealPlayer(player);
         }
     }
 }

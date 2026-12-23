@@ -48,6 +48,8 @@ public class BloodHeart extends HeartBase {
         }
     }
 
+    private static final Class<?> PRELOADED_HOLDER = TrackingGuiHolder.class;
+
     public BloodHeart(AbilityHandler handler) {
         super(handler, HeartTypes.BLOOD_HEART);
     }
@@ -158,7 +160,6 @@ public class BloodHeart extends HeartBase {
 
         AbilityState state = handler.getState(player.getUniqueId(), AbilitySlot.ACTIVE_2);
         state.putData("track_target", targetId);
-        player.sendMessage(MessageProviders.WarningMessage("Tracke nun " + target.getName() + "!"));
         player.playSound(player.getLocation(), Sound.ENTITY_ENDER_EYE_LAUNCH, SoundCategory.PLAYERS, 1.0f, 1.0f);
 
         handler.runTimer(player, AbilitySlot.ACTIVE_2, 0L, 5L, () -> {
@@ -176,5 +177,14 @@ public class BloodHeart extends HeartBase {
         handler.runLater(player, AbilitySlot.ACTIVE_2, (long) (TRACKING_DURATION_SECONDS * 20L),
                 () -> handler.cancelTasks(player.getUniqueId(), AbilitySlot.ACTIVE_2));
         handler.startDefaultCooldown(player, type, AbilitySlot.ACTIVE_2);
+    }
+
+    @Override
+    public void onDisable() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.getOpenInventory().getTopInventory().getHolder() instanceof TrackingGuiHolder) {
+                player.closeInventory();
+            }
+        }
     }
 }

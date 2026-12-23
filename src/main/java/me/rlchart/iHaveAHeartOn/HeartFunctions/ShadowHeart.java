@@ -107,7 +107,7 @@ public class ShadowHeart extends HeartBase {
             World world = player.getWorld();
             world.spawnParticle(Particle.SQUID_INK,player.getLocation(), 20, 0.1, 1, 0.1, 0);
 
-            for (Player enemy : getNearbyEnemies(player, BLINDNESS_RADIUS)) {
+            for (LivingEntity enemy : getNearbyEnemyEntities(player, BLINDNESS_RADIUS)) {
                 enemy.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, BLINDNESS_DURATION_TICKS, 0));
             }
 

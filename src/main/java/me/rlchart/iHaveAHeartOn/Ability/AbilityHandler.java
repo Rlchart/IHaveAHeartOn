@@ -4,9 +4,12 @@ import me.rlchart.iHaveAHeartOn.Framework.HeartManager;
 import me.rlchart.iHaveAHeartOn.Framework.HeartTypes;
 import me.rlchart.iHaveAHeartOn.HeartFunctions.HeartBase;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
@@ -40,6 +43,20 @@ public class AbilityHandler implements Listener {
                 .computeIfAbsent(slot, k -> new AbilityState());
     }
 
+    public boolean areAllAbilitiesReady(UUID uuid) {
+        Map<AbilitySlot, AbilityState> playerStates = states.get(uuid);
+        if (playerStates == null || playerStates.isEmpty()) {
+            return true;
+        }
+        for (AbilitySlot slot : AbilitySlot.values()) {
+            AbilityState state = playerStates.get(slot);
+            if (state != null && (state.getPhase() != AbilityPhase.READY || state.isOnCooldown())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public boolean trigger(Player player, AbilitySlot slot) {
         HeartTypes activeType = HeartManager.getHeart(player);
         if (activeType == null) return false;
@@ -48,6 +65,11 @@ public class AbilityHandler implements Listener {
         if (heart == null) return false;
 
         AbilityState state = getState(player.getUniqueId(), slot);
+
+        if (player.getGameMode() == GameMode.CREATIVE
+                && (state.getPhase() == AbilityPhase.COOLDOWN || state.isOnCooldown())) {
+            state.setCooldownSeconds(0);
+        }
 
         if (state.getPhase() == AbilityPhase.COOLDOWN && state.isOnCooldown()) {
             heart.onCooldownBlocked(player, slot, state);
@@ -74,6 +96,10 @@ public class AbilityHandler implements Listener {
     public void startCooldown(Player player, AbilitySlot slot, double seconds) {
         AbilityState state = getState(player.getUniqueId(), slot);
         state.clearSessionData();
+        if (player.getGameMode() == GameMode.CREATIVE) {
+            state.setCooldownSeconds(0);
+            return;
+        }
         state.setCooldownSeconds(seconds);
     }
 
@@ -135,17 +161,50 @@ public class AbilityHandler implements Listener {
         if (heart != null) heart.onEquip(player);
     }
 
+    public void reequipOnlinePlayers() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            HeartTypes type = HeartManager.getHeart(player);
+            if (type != null) {
+                notifyEquip(player, type);
+            }
+        }
+    }
+
     public void cleanupAll() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             cleanupPlayer(player);
         }
+        for (HeartBase heart : hearts.values()) {
+            heart.onDisable();
+        }
+        for (Map<AbilitySlot, List<BukkitTask>> slotMap : tasks.values()) {
+            for (List<BukkitTask> list : slotMap.values()) {
+                list.forEach(BukkitTask::cancel);
+            }
+        }
+        tasks.clear();
+        states.clear();
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        HeartTypes type = HeartManager.getHeart(event.getPlayer());
+        Player player = event.getPlayer();
+        HeartManager.syncPlayer(player);
+        HeartTypes type = HeartManager.getHeart(player);
         if (type != null) {
-            notifyEquip(event.getPlayer(), type);
+            notifyEquip(player, type);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onGameModeChange(PlayerGameModeChangeEvent event) {
+        if (event.getNewGameMode() != GameMode.CREATIVE) return;
+        Map<AbilitySlot, AbilityState> playerStates = states.get(event.getPlayer().getUniqueId());
+        if (playerStates == null) return;
+        for (AbilityState state : playerStates.values()) {
+            if (state.getPhase() == AbilityPhase.COOLDOWN || state.isOnCooldown()) {
+                state.setCooldownSeconds(0);
+            }
         }
     }
 

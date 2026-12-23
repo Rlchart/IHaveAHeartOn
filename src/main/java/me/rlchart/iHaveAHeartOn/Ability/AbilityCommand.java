@@ -26,7 +26,10 @@ public class AbilityCommand implements CommandExecutor, TabCompleter {
         if (!(sender instanceof Player player)) return true;
         if (args.length == 0) return false;
 
-        if (ChronosHeart.slowedPlayers.contains(player.getUniqueId()) || SoulHeart.extractedSouls.containsKey(player.getUniqueId())) return true;
+        if (ChronosHeart.slowedPlayers.contains(player.getUniqueId()) || SoulHeart.extractedSouls.containsKey(player.getUniqueId())) {
+            player.sendMessage(MessageProviders.ErrorMessage("Abilitys sind gerade nicht verfügbar!"));
+            return true;
+        }
 
         AbilitySlot slot = switch (args[0]) {
             case "1" -> AbilitySlot.ACTIVE_1;

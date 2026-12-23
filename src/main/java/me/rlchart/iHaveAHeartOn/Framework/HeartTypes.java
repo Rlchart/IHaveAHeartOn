@@ -16,7 +16,7 @@ public enum HeartTypes {
     FIRE_HEART(5, "\uE005", "Vuurhart", 1, true, 120, 60, 0, 0xE65100, 0xFFB74D, false),
     SOUL_HEART(6, "\uE006", "Zielenhart", 1, false, 45, 90, 0, 0x00ACC1, 0x80DEEA, false),
     GHOST_HEART(7, "\uE007", "Geesthart", 1, false, 120, 60, 0, 0xB0BEC5, 0xECEFF1, true),
-    WIND_HEART(8, "\uE008", "Windhart", 1, true, 45, 0, 10, 0x81D4FA, 0xE1F5FE, false),
+    WIND_HEART(8, "\uE008", "Windhart", 1, true, 45, 45, 10, 0x81D4FA, 0xE1F5FE, false),
     IRON_HEART(9, "\uE009", "IJzerhart", 1, true, 90, 90, 0, 0x78909C, 0xCFD8DC, true),
     CHRONOS_HEART(10, "\uE010", "Chronoshart", 1, false, 90, 120, 0, 0xD4AF37, 0x4DD0E1, false),
     RIFT_HEART(11, "\uE011", "Breukhart", 1, false, 120, 60, 0, 0x7B1FA2, 0xEA80FC, false),

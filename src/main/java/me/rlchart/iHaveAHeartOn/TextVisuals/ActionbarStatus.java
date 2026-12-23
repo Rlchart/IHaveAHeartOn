@@ -19,6 +19,7 @@ import java.util.Locale;
 
 public class ActionbarStatus extends BukkitRunnable {
     private static final NamespacedKey ACTIONBAR_FONT = new NamespacedKey("minecraft", "actionbar");
+    private static final NamespacedKey ACTIONBAR_FIX_FONT = new NamespacedKey("minecraft", "actionbar_fix");
     private static final Key ITEMS_ATLAS = Key.key("minecraft", "items");
     private static final String HEART_SPRITE_PREFIX = "item/hearts/";
     private static final int NORMAL_SIDE_LENGTH = 9;
@@ -27,6 +28,7 @@ public class ActionbarStatus extends BukkitRunnable {
     private static final TextColor HEART_SYMBOL_COLOR = TextColor.color(253, 253, 253);
     private static final TextColor HEART_SYMBOL_STATIC_COLOR = TextColor.color(253, 253, 252);
     private static final TextColor HEART_SPRITE_COLOR = TextColor.color(253, 253, 254);
+    private static final TextColor HEART_FIX_COLOR = TextColor.color(255, 255, 255);
     private final AbilityHandler abilityHandler;
 
     public ActionbarStatus(AbilityHandler abilityHandler) {
@@ -37,10 +39,13 @@ public class ActionbarStatus extends BukkitRunnable {
     public void run() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             HeartTypes activeHeart = HeartManager.getHeart(player);
+            boolean actionbarFix = HeartManager.isActionbarFix(player);
+            NamespacedKey heartFont = actionbarFix ? ACTIONBAR_FIX_FONT : ACTIONBAR_FONT;
 
             if (activeHeart == null) {
+                TextColor noHeartColor = actionbarFix ? HEART_FIX_COLOR : HEART_SYMBOL_COLOR;
                 player.sendActionBar(Component.text()
-                        .append(Component.text("\uE000").color(HEART_SYMBOL_COLOR))
+                        .append(Component.text("\uE000").color(noHeartColor).font(heartFont))
                         .append(Component.text("\uF007"))
                         .shadowColor(ShadowColor.none())
                         .font(ACTIONBAR_FONT)
@@ -64,21 +69,25 @@ public class ActionbarStatus extends BukkitRunnable {
             String left = padSide(leftRaw, leftNarrow, rightNarrow, true);
             String right = padSide(rightRaw, rightNarrow, leftNarrow, false);
 
-            String heartSuffix = activeHeart.isAnimated() ? "\uF007" : "\uF007\uF007";
+            boolean isAnimatedSprite = activeHeart.isAnimated() && HeartManager.isAnimated(player);
+            String heartPrefix = isAnimatedSprite ? " " : "";
+            String heartSuffix = isAnimatedSprite ? "\uF007 " : "\uF007\uF007";
             Component heartComponent;
-            if (activeHeart.isAnimated() && HeartManager.isAnimated(player)) {
+            if (isAnimatedSprite) {
                 heartComponent = Component.object(ObjectContents.sprite(
                         ITEMS_ATLAS,
                         Key.key("minecraft", HEART_SPRITE_PREFIX + activeHeart.name().toLowerCase(Locale.ROOT))
-                )).color(HEART_SPRITE_COLOR).shadowColor(ShadowColor.none());
+                )).color(actionbarFix ? HEART_FIX_COLOR : HEART_SPRITE_COLOR).shadowColor(ShadowColor.none()).font(heartFont);
             } else {
-                TextColor symbolColor = (activeHeart.isAnimated() && !HeartManager.isAnimated(player))
-                        ? HEART_SYMBOL_STATIC_COLOR
-                        : HEART_SYMBOL_COLOR;
-                heartComponent = Component.text(activeHeart.getSymbol()).color(symbolColor);
+                TextColor symbolColor = actionbarFix
+                        ? HEART_FIX_COLOR
+                        : ((activeHeart.isAnimated() && !HeartManager.isAnimated(player))
+                                ? HEART_SYMBOL_STATIC_COLOR
+                                : HEART_SYMBOL_COLOR);
+                heartComponent = Component.text(activeHeart.getSymbol()).color(symbolColor).font(heartFont);
             }
             Component actionBar = Component.text()
-                    .append(Component.text(left))
+                    .append(Component.text(left + heartPrefix))
                     .append(heartComponent)
                     .append(Component.text(heartSuffix + right))
                     .shadowColor(ShadowColor.none())
@@ -114,7 +123,7 @@ public class ActionbarStatus extends BukkitRunnable {
     private String formatState(AbilityState state) {
         return switch (state.getPhase()) {
             case READY -> "Bereit";
-            case CHARGING -> String.format("%.0f%%", state.getChargeProgress(90.0) * 100);
+            case CHARGING -> String.format("%.0f%%", Math.floor(state.getChargeProgress() * 100.0));
             case ACTIVE -> state.getCharges() > 0
                     ? state.getCharges() + "x"
                     : (state.getRemainingActiveSeconds() > 0

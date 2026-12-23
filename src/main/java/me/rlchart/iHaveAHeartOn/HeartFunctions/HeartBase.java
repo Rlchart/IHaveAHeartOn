@@ -12,6 +12,8 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.util.RayTraceResult;
@@ -38,6 +40,8 @@ public abstract class HeartBase implements Listener {
     public void onUnequip(Player player) {}
 
     public void onCleanup(Player player, AbilitySlot slot, AbilityState state) {}
+
+    public void onDisable() {}
 
     public void onCooldownBlocked(Player player, AbilitySlot slot, AbilityState state) {
         player.sendMessage(MessageProviders.ErrorMessage(
@@ -76,6 +80,7 @@ public abstract class HeartBase implements Listener {
                 entity -> entity instanceof Player target
                         && !target.getUniqueId().equals(caster.getUniqueId())
                         && target.getGameMode() != GameMode.SPECTATOR
+                        && !SoulHeart.extractedSouls.containsKey(target.getUniqueId())
                         && !isTeammate(caster, target)
         );
         return (result != null && result.getHitEntity() instanceof Player target) ? target : null;
@@ -89,7 +94,21 @@ public abstract class HeartBase implements Listener {
         return center.getNearbyPlayers(radius).stream()
                 .filter(p -> !p.getUniqueId().equals(caster.getUniqueId()))
                 .filter(p -> p.getGameMode() != GameMode.SPECTATOR)
+                .filter(p -> !SoulHeart.extractedSouls.containsKey(p.getUniqueId()))
                 .filter(p -> !isTeammate(caster, p))
+                .toList();
+    }
+
+    protected List<LivingEntity> getNearbyEnemyEntities(Player caster, double radius) {
+        return getNearbyEnemyEntities(caster.getLocation(), caster, radius);
+    }
+
+    protected List<LivingEntity> getNearbyEnemyEntities(Location center, Player caster, double radius) {
+        return center.getNearbyLivingEntities(radius).stream()
+                .filter(e -> !e.getUniqueId().equals(caster.getUniqueId()))
+                .filter(e -> !e.isDead())
+                .filter(e -> !(e instanceof ArmorStand stand && stand.isMarker()))
+                .filter(e -> !(e instanceof Player p && (p.getGameMode() == GameMode.SPECTATOR || SoulHeart.extractedSouls.containsKey(p.getUniqueId()) || isTeammate(caster, p))))
                 .toList();
     }
 

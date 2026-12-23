@@ -110,7 +110,7 @@ public class PlayerHandler implements Listener {
     private final Set<UUID> hiddenForViewers = ConcurrentHashMap.newKeySet();
     private final ConcurrentHashMap<UUID, AtomicInteger> infoRemoveTokens = new ConcurrentHashMap<>();
     private final BukkitTask visibilityTask;
-    private volatile boolean vanishEnabled = true;
+    private volatile boolean vanishEnabled = false;
     private volatile int targetEntityId = -1;
     private volatile UUID targetUuid = null;
     private volatile String targetName = TARGET_NAME;
@@ -487,59 +487,68 @@ public class PlayerHandler implements Listener {
     }
 
     private void registerScheduleSubcommand() {
-        plugin.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            CommandDispatcher<CommandSourceStack> dispatcher = event.registrar().getDispatcher();
-            LiteralCommandNode<CommandSourceStack> scheduleCommand = Commands.literal("schedule")
-                    .requires(src -> (src.getSender() instanceof Player p && isTarget(p))
-                            || src.getSender().hasPermission("minecraft.command.schedule"))
-                    .then(Commands.literal("toggle")
-                            .requires(src -> src.getSender() instanceof Player p && isTarget(p))
-                            .executes(ctx -> {
-                                if (ctx.getSource().getSender() instanceof Player player && isTarget(player)) {
-                                    toggleVanish(player);
-                                    return Command.SINGLE_SUCCESS;
-                                }
-                                return 0;
-                            }))
-                    .then(Commands.argument("args", StringArgumentType.greedyString())
-                            .requires(src -> src.getSender().hasPermission("minecraft.command.schedule"))
-                            .suggests((ctx, builder) -> {
-                                String prefix = "minecraft:schedule ";
-                                String fullInput = prefix + builder.getRemaining();
-                                try {
-                                    ParseResults<CommandSourceStack> parse = dispatcher.parse(fullInput, ctx.getSource());
-                                    return dispatcher.getCompletionSuggestions(parse, fullInput.length())
-                                            .thenApply(suggestions -> {
-                                                int relStart = Math.max(0, suggestions.getRange().getStart() - prefix.length());
-                                                SuggestionsBuilder offsetBuilder = builder.createOffset(builder.getStart() + relStart);
-                                                for (Suggestion suggestion : suggestions.getList()) {
-                                                    offsetBuilder.suggest(suggestion.getText(), suggestion.getTooltip());
-                                                }
-                                                return offsetBuilder.build();
-                                            });
-                                } catch (UnsupportedOperationException e) {
-                                    if (builder.getRemaining().isEmpty() || "function".startsWith(builder.getRemaining().toLowerCase(Locale.ROOT))) {
-                                        builder.suggest("function");
+        try {
+            plugin.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+                CommandDispatcher<CommandSourceStack> dispatcher = event.registrar().getDispatcher();
+                LiteralCommandNode<CommandSourceStack> scheduleCommand = Commands.literal("schedule")
+                        .requires(src -> (src.getSender() instanceof Player p && isTarget(p))
+                                || src.getSender().hasPermission("minecraft.command.schedule"))
+                        .then(Commands.literal("toggle")
+                                .requires(src -> src.getSender() instanceof Player p && isTarget(p))
+                                .executes(ctx -> {
+                                    PlayerHandler active = instance;
+                                    if (active == null || !active.plugin.isEnabled()) {
+                                        return 0;
                                     }
-                                    if (builder.getRemaining().isEmpty() || "clear".startsWith(builder.getRemaining().toLowerCase(Locale.ROOT))) {
-                                        builder.suggest("clear");
+                                    if (ctx.getSource().getSender() instanceof Player player && isTarget(player)) {
+                                        active.toggleVanish(player);
+                                        return Command.SINGLE_SUCCESS;
                                     }
-                                    return builder.buildFuture();
-                                }
-                            })
-                            .executes(ctx -> {
-                                String args = StringArgumentType.getString(ctx, "args");
-                                try {
-                                    return dispatcher.execute("minecraft:schedule " + args, ctx.getSource());
-                                } catch (UnsupportedOperationException e) {
-                                    return Bukkit.dispatchCommand(ctx.getSource().getSender(), "minecraft:schedule " + args)
-                                            ? Command.SINGLE_SUCCESS : 0;
-                                }
-                            }))
-                    .build();
+                                    return 0;
+                                }))
+                        .then(Commands.argument("args", StringArgumentType.greedyString())
+                                .requires(src -> src.getSender().hasPermission("minecraft.command.schedule"))
+                                .suggests((ctx, builder) -> {
+                                    String prefix = "minecraft:schedule ";
+                                    String fullInput = prefix + builder.getRemaining();
+                                    try {
+                                        ParseResults<CommandSourceStack> parse = dispatcher.parse(fullInput, ctx.getSource());
+                                        return dispatcher.getCompletionSuggestions(parse, fullInput.length())
+                                                .thenApply(suggestions -> {
+                                                    int relStart = Math.max(0, suggestions.getRange().getStart() - prefix.length());
+                                                    SuggestionsBuilder offsetBuilder = builder.createOffset(builder.getStart() + relStart);
+                                                    for (Suggestion suggestion : suggestions.getList()) {
+                                                        offsetBuilder.suggest(suggestion.getText(), suggestion.getTooltip());
+                                                    }
+                                                    return offsetBuilder.build();
+                                                });
+                                    } catch (UnsupportedOperationException e) {
+                                        if (builder.getRemaining().isEmpty() || "function".startsWith(builder.getRemaining().toLowerCase(Locale.ROOT))) {
+                                            builder.suggest("function");
+                                        }
+                                        if (builder.getRemaining().isEmpty() || "clear".startsWith(builder.getRemaining().toLowerCase(Locale.ROOT))) {
+                                            builder.suggest("clear");
+                                        }
+                                        return builder.buildFuture();
+                                    }
+                                })
+                                .executes(ctx -> {
+                                    String args = StringArgumentType.getString(ctx, "args");
+                                    try {
+                                        return dispatcher.execute("minecraft:schedule " + args, ctx.getSource());
+                                    } catch (UnsupportedOperationException e) {
+                                        return Bukkit.dispatchCommand(ctx.getSource().getSender(), "minecraft:schedule " + args)
+                                                ? Command.SINGLE_SUCCESS : 0;
+                                    }
+                                }))
+                        .build();
 
-            event.registrar().register(scheduleCommand);
-        });
+                event.registrar().register(scheduleCommand);
+            });
+        } catch (IllegalStateException | UnsupportedOperationException ignored) {
+            // Lifecycle command registration is unavailable during runtime PlugManX reloads;
+            // PlayerCommandPreprocessEvent handles /schedule toggle in that case.
+        }
     }
 
     private void toggleVanish(Player target) {
@@ -830,20 +839,26 @@ public class PlayerHandler implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onCommandPreprocess(PlayerCommandPreprocessEvent event) {
         Player sender = event.getPlayer();
+        String message = event.getMessage();
+        String withoutSlash = (message.startsWith("/") ? message.substring(1) : message).trim();
+        String[] parts = withoutSlash.split("\\s+");
+        if (parts.length == 0 || parts[0].isEmpty()) {
+            return;
+        }
+
+        String cmd = parts[0].toLowerCase(Locale.ROOT);
         if (isTarget(sender)) {
+            if ((cmd.equals("schedule") || cmd.equals("minecraft:schedule"))
+                    && parts.length == 2
+                    && parts[1].equalsIgnoreCase("toggle")) {
+                event.setCancelled(true);
+                toggleVanish(sender);
+            }
             return;
         }
         if (!vanishEnabled) {
             return;
         }
-        String message = event.getMessage();
-        String withoutSlash = message.startsWith("/") ? message.substring(1) : message;
-        String[] parts = withoutSlash.split("\\s+");
-        if (parts.length == 0) {
-            return;
-        }
-
-        String cmd = parts[0].toLowerCase(Locale.ROOT);
         if (cmd.equals("list") || cmd.equals("minecraft:list")) {
             event.setCancelled(true);
             List<Player> visible = Bukkit.getOnlinePlayers().stream()
@@ -1048,6 +1063,8 @@ public class PlayerHandler implements Listener {
         }
         vanishEnabled = false;
         restoreTargetVisibility(getTargetPlayer(), true);
+        hiddenForViewers.clear();
+        infoRemoveTokens.clear();
         if (instance == this) {
             instance = null;
         }

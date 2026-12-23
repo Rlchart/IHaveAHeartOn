@@ -42,7 +42,7 @@ public class HeartCommand implements CommandExecutor, TabCompleter {
             case "give" -> handleGive(player, args);
             case "withdraw" -> handleWithdraw(player);
             case "info" -> handleInfo(player, args);
-            case "animated" -> handleAnimated(player, args);
+            case "helpme" -> handleHelpMe(player, args);
             default -> sender.sendMessage(MessageProviders.ErrorMessage("Unbekannter Subcommand"));
         }
         return true;
@@ -79,6 +79,11 @@ public class HeartCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
+        if (!abilityHandler.areAllAbilitiesReady(player.getUniqueId())) {
+            player.sendMessage(MessageProviders.ErrorMessage("Du kannst dein Herz erst ablegen, wenn alle Fähigkeiten bereit sind."));
+            return;
+        }
+
         player.playSound(player, Sound.BLOCK_BEACON_DEACTIVATE, SoundCategory.MASTER, 1, 2);
         //player.playSound(player, Sound.BLOCK_BEACON_DEACTIVATE, SoundCategory.MASTER, 1, 0);
         abilityHandler.cleanupPlayer(player);
@@ -109,26 +114,65 @@ public class HeartCommand implements CommandExecutor, TabCompleter {
         player.showDialog(HeartItemFactory.createInfoDialog(heart));
     }
 
-    private void handleAnimated(Player player, String[] args) {
+    private void handleHelpMe(Player player, String[] args) {
         if (args.length <= 1) {
-            player.sendMessage(MessageProviders.ErrorMessage("Benutzung: /heart animated <true|false>"));
+            player.sendMessage(MessageProviders.ErrorMessage("Benutzung: /heart helpme <animated|my_heart_is_gone|make_rift_border_fancy>"));
             return;
         }
-        if (args[1].equalsIgnoreCase("true")) {
-            HeartManager.setAnimated(player, true);
-            player.sendMessage(MessageProviders.WarningMessage("Herz-Animation aktiviert."));
-        } else if (args[1].equalsIgnoreCase("false")) {
-            HeartManager.setAnimated(player, false);
-            player.sendMessage(MessageProviders.WarningMessage("Herz-Animation deaktiviert."));
-        } else {
-            player.sendMessage(MessageProviders.ErrorMessage("Ungültiger Wert! Mögliche Werte: true, false"));
+        switch (args[1].toLowerCase()) {
+            case "animated" -> handleAnimated(player, args);
+            case "my_heart_is_gone" -> handleMyHeartIsGone(player, args);
+            case "make_rift_border_fancy" -> handleMakeRiftBorderFancy(player, args);
+            default -> player.sendMessage(MessageProviders.ErrorMessage("Unbekannter helpme-Subcommand! Mögliche Werte: animated, my_heart_is_gone, make_rift_border_fancy"));
         }
+    }
+
+    private Boolean parseYesNo(Player player, String[] args, String subcommand) {
+        if (args.length <= 2) {
+            player.sendMessage(MessageProviders.ErrorMessage("Benutzung: /heart helpme " + subcommand + " <yes|no>"));
+            return null;
+        }
+        if (args[2].equalsIgnoreCase("yes")) {
+            return Boolean.TRUE;
+        }
+        if (args[2].equalsIgnoreCase("no")) {
+            return Boolean.FALSE;
+        }
+        player.sendMessage(MessageProviders.ErrorMessage("Ungültiger Wert! Mögliche Werte: yes, no"));
+        return null;
+    }
+
+    private void handleAnimated(Player player, String[] args) {
+        Boolean choice = parseYesNo(player, args, "animated");
+        if (choice == null) return;
+        HeartManager.setAnimated(player, choice);
+        player.sendMessage(MessageProviders.SuccessMessage(
+                choice ? "Herz-Animation aktiviert." : "Herz-Animation deaktiviert."
+        ));
+    }
+
+    private void handleMyHeartIsGone(Player player, String[] args) {
+        Boolean choice = parseYesNo(player, args, "my_heart_is_gone");
+        if (choice == null) return;
+        HeartManager.setActionbarFix(player, choice);
+        player.sendMessage(MessageProviders.SuccessMessage(
+                choice ? "Actionbar-Fix aktiviert." : "Actionbar-Fix deaktiviert."
+        ));
+    }
+
+    private void handleMakeRiftBorderFancy(Player player, String[] args) {
+        Boolean choice = parseYesNo(player, args, "make_rift_border_fancy");
+        if (choice == null) return;
+        HeartManager.setRiftBorderFancy(player, choice);
+        player.sendMessage(MessageProviders.SuccessMessage(
+                choice ? "Fancy Rift-Border aktiviert. (danki ich hab da iwie 6h dran gearbeitet)" : "Fancy Rift-Border deaktiviert."
+        ));
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
         if (args.length == 1) {
-            return List.of("give", "withdraw", "info", "animated", "reload").stream()
+            return List.of("give", "withdraw", "info", "helpme", "reload").stream()
                     .filter(sub -> sub.startsWith(args[0].toLowerCase()))
                     .toList();
         }
@@ -140,12 +184,21 @@ public class HeartCommand implements CommandExecutor, TabCompleter {
                     .toList();
         }
 
-        if (args.length == 2 && args[0].equalsIgnoreCase("animated")) {
-            return List.of("true", "false").stream()
-                    .filter(val -> val.startsWith(args[1].toLowerCase()))
+        if (args.length == 2 && args[0].equalsIgnoreCase("helpme")) {
+            return List.of("animated", "my_heart_is_gone", "make_rift_border_fancy").stream()
+                    .filter(sub -> sub.startsWith(args[1].toLowerCase()))
+                    .toList();
+        }
+
+        if (args.length == 3 && args[0].equalsIgnoreCase("helpme")
+                && (args[1].equalsIgnoreCase("animated")
+                || args[1].equalsIgnoreCase("my_heart_is_gone")
+                || args[1].equalsIgnoreCase("make_rift_border_fancy"))) {
+            return List.of("yes", "no").stream()
+                    .filter(val -> val.startsWith(args[2].toLowerCase()))
                     .toList();
         }
 
         return List.of();
-}
+    }
 }

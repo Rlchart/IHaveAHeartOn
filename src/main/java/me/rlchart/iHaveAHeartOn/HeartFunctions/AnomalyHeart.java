@@ -19,6 +19,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.util.Vector;
 
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
 public class AnomalyHeart extends HeartBase {
 
     private static final double REVERSE_RANGE = 14.0;
@@ -27,6 +31,7 @@ public class AnomalyHeart extends HeartBase {
 
     private final NamespacedKey reverseSpeedKey;
     private final NamespacedKey scaleKey;
+    private final Set<UUID> reversedTargets = new HashSet<>();
 
     public AnomalyHeart(AbilityHandler handler) {
         super(handler, HeartTypes.ANOMALY_HEART);
@@ -42,6 +47,7 @@ public class AnomalyHeart extends HeartBase {
             return;
         }
 
+        reversedTargets.add(target.getUniqueId());
         applyTransientModifier(target, Attribute.MOVEMENT_SPEED, reverseSpeedKey, -1.0, AttributeModifier.Operation.MULTIPLY_SCALAR_1);
         target.getWorld().playSound(target.getLocation(), Sound.ENTITY_ENDERMAN_STARE, SoundCategory.PLAYERS, 0.8f, 1.5f);
 
@@ -52,6 +58,7 @@ public class AnomalyHeart extends HeartBase {
         Bukkit.getScheduler().runTaskTimer(handler.getPlugin(), task -> {
             ticks[0]++;
             if (ticks[0] >= maxTicks || !target.isOnline()) {
+                reversedTargets.remove(target.getUniqueId());
                 removeModifier(target, Attribute.MOVEMENT_SPEED, reverseSpeedKey);
                 task.cancel();
                 return;
@@ -101,6 +108,7 @@ public class AnomalyHeart extends HeartBase {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        reversedTargets.remove(event.getPlayer().getUniqueId());
         removeModifier(event.getPlayer(), Attribute.MOVEMENT_SPEED, reverseSpeedKey);
     }
 
@@ -109,5 +117,16 @@ public class AnomalyHeart extends HeartBase {
         if (slot == AbilitySlot.ACTIVE_2) {
             removeModifier(player, Attribute.SCALE, scaleKey);
         }
+    }
+
+    @Override
+    public void onDisable() {
+        for (UUID uuid : reversedTargets) {
+            Player target = Bukkit.getPlayer(uuid);
+            if (target != null && target.isOnline()) {
+                removeModifier(target, Attribute.MOVEMENT_SPEED, reverseSpeedKey);
+            }
+        }
+        reversedTargets.clear();
     }
 }

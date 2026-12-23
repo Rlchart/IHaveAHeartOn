@@ -54,6 +54,13 @@ public class HeartItemFactory {
         reload();
     }
 
+    public static void shutdown() {
+        plugin = null;
+        heartsFile = null;
+        heartsConfig = null;
+        variables = new LinkedHashMap<>();
+    }
+
     public static void reload() {
         if (plugin == null) return;
         if (!heartsFile.exists()) {
